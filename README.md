@@ -108,6 +108,8 @@ python app.py
 ## 👨‍💻 Developed By
 
 **Group 10**
+
 **Department of Computer Science & Engineering**  
+
 **Future Institute of Technology**  
 
