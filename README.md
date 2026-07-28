@@ -107,9 +107,4 @@ python app.py
 
 ## 👨‍💻 Developed By
 
-```bash
-Group 10
-Department of Computer Science & Engineering
-Future Institute of Technology
-```
-
+ **Group 10 | Department of Computer Science & Engineering | Future Institute of Technology**
