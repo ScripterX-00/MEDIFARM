@@ -6,7 +6,7 @@ AN INTEGRATED DIGITAL HEALTHCARE PLATFORM
 
 
  ## Overview
- MEDIFARM is an all-in-one digital healthcare platform offering AI assistance, e-pharmacy, lab test booking, doctor consultations, and secure online payments.
+MEDIFARM, an integrated digital healthcare platform that combines AI-powered medical assistance with essential healthcare services such as e-Pharmacy, laboratory test booking with home sample collection, and emergency ambulance services.
 
 
  ## Project Goals
