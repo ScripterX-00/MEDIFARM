@@ -2,7 +2,7 @@
 
 AN INTEGRATED DIGITAL HEALTHCARE PLATFORM
 
- ![alt text](MEDIFARM/image_for_github/E-Pharmacy_Page_page-0001.jpg)
+ ![alt text](image_for_github/E-Pharmacy_Page_page-0001.jpg)
 
 
  ## Overview
