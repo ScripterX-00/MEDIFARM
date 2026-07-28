@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin Medicines - MEDIFARM{% endblock %}
+
+{% block content %}
+<div class="page-header"><div class="container"><h1><i class="fas fa-pills me-2"></i>Medicine Inventory</h1></div></div>
+<section class="py-4">
+  <div class="container">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Admin Dashboard</a>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="form-card">
+          <h5 class="fw-bold mb-3">Add Medicine</h5>
+          <form method="POST" action="{{ url_for('admin_medicines') }}">
+            <input name="name" class="form-control mb-2" placeholder="Medicine name" required/>
+            <input name="brand" class="form-control mb-2" placeholder="Brand"/>
+            <input name="category" class="form-control mb-2" placeholder="Category" required/>
+            <textarea name="description" class="form-control mb-2" rows="3" placeholder="Description"></textarea>
+            <div class="row g-2">
+              <div class="col-6"><input name="price" type="number" step="0.01" min="0" class="form-control mb-2" placeholder="Price" required/></div>
+              <div class="col-6"><input name="stock" type="number" min="0" class="form-control mb-2" placeholder="Stock" required/></div>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" name="requires_prescription" id="rx"/>
+              <label class="form-check-label" for="rx">Requires prescription</label>
+            </div>
+            <button class="btn-primary-custom w-100" style="border-radius:8px;padding:11px;">Add Medicine</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="medi-card table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Rx</th><th></th></tr></thead>
+            <tbody>
+            {% for med in medicines %}
+              <tr>
+                <td><strong>{{ med.name }}</strong><br><small class="text-muted">{{ med.brand }}</small></td>
+                <td>{{ med.category }}</td>
+                <td>Rs. {{ "%.2f"|format(med.price) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_update_medicine_stock', medicine_id=med.id) }}" class="d-flex gap-2">
+              <input type="number" name="stock" min="0" value="{{ med.stock }}" class="form-control form-control-sm" style="width:82px" aria-label="Stock for {{ med.name }}">
+              <button class="btn btn-outline-primary btn-sm" type="submit" title="Update stock"><i class="fas fa-check"></i></button>
+            </form>
+          </td>
+                <td>{{ 'Yes' if med.requires_prescription else 'No' }}</td>
+                <td class="text-end">
+                  <form method="POST" action="{{ url_for('admin_delete_medicine', medicine_id=med.id) }}" onsubmit="return confirm('Delete this medicine?')">
+                    <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

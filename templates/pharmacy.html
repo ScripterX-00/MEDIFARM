@@ -1,0 +1,293 @@
+{% extends "base.html" %} {% block title %}E-Pharmacy - MEDIFARM{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-pills me-2"></i>E-Pharmacy</h1>
+    <p class="mb-0">
+      Order genuine medicines online — delivered to your doorstep
+    </p>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <!-- PRESCRIPTION UPLOAD -->
+    <div class="prescription-upload-section mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-auto"><div class="prescription-upload-icon"><i class="fas fa-file-medical"></i></div></div>
+        <div class="col-md">
+          <div class="fw-bold fs-5 mb-1">Prescription Upload</div>
+          <p class="mb-0 text-muted">Upload your doctor's prescription for medicines marked <strong>Rx Required</strong>. It will be securely shared with the pharmacy team for verification.</p>
+        </div>
+        <div class="col-md-4">
+          {% if current_user.is_authenticated %}
+          <label for="prescriptionUpload" class="form-label fw-semibold small mb-1">Upload prescription (PDF or image)</label>
+          <input type="file" name="prescription" id="prescriptionUpload" form="orderForm" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.webp">
+          <small class="text-muted">Required only for Rx medicines.</small>
+          {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-sign-in-alt me-1"></i>Login to Upload</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <form
+        method="GET"
+        action="{{ url_for('pharmacy') }}"
+        class="row g-3 align-items-center"
+      >
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"
+              ><i class="fas fa-search text-muted"></i
+            ></span>
+            <input
+              type="text"
+              name="search"
+              class="form-control border-start-0"
+              placeholder="Search medicines..."
+              value="{{ search }}"
+            />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+           <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+    {{ cat }}
+</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button
+            type="submit"
+            class="btn-primary-custom w-100"
+            style="border-radius: 8px; padding: 10px"
+          >
+            <i class="fas fa-filter me-2"></i>Filter
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MEDICINES GRID -->
+    {% if medicines %}
+    <div class="row g-4" id="medicineGrid">
+      {% for med in medicines %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="med-card">
+          <div class="med-card-header">
+            <img
+              src="{{ url_for('static', filename='images/images/' + (med.image_url)) }}"
+              alt="{{med.name}}"
+              class="medicine-image"
+            />
+          </div>
+          <div class="med-card-body">
+            <div class="med-name">{{ med.name }}</div>
+
+            <div class="med-brand">{{ med.brand }} · {{ med.category }}</div>
+            {% if med.requires_prescription %}<span class="rx-badge"
+              >Rx Required</span
+            >{% endif %}
+            <p style="font-size: 0.8rem; color: var(--gray); margin: 6px 0">
+              {{ med.description[:60] }}...
+            </p>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <span class="med-price">₹{{ "%.2f"|format(med.price) }}</span>
+              <button
+                class="btn btn-primary btn-sm"
+                onclick="addToCart({{ med.id }}, '{{ med.name }}', {{ med.price }})"
+              >
+                <i class="fas fa-cart-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="fas fa-search" style="font-size: 3rem; color: var(--gray)"></i>
+      <h5 class="mt-3 text-muted">No medicines found</h5>
+      <a href="{{ url_for('pharmacy') }}" class="btn btn-primary mt-2"
+        >View All Medicines</a
+      >
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CART FLOAT BUTTON -->
+<button class="cart-float position-relative" onclick="toggleCart()">
+  <i class="fas fa-shopping-cart"></i>
+  <span class="cart-badge" id="cartCount">0</span>
+</button>
+
+<!-- CART MODAL -->
+<div class="modal fade" id="cartModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius: var(--radius)">
+      <div
+        class="modal-header"
+        style="
+          background: linear-gradient(
+            135deg,
+            var(--primary),
+            var(--primary-dark)
+          );
+          color: #fff;
+          border-radius: var(--radius) var(--radius) 0 0;
+        "
+      >
+        <h5 class="modal-title">
+          <i class="fas fa-shopping-cart me-2"></i>Your Cart
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body" id="cartBody">
+        <p class="text-muted text-center">Your cart is empty</p>
+      </div>
+      <div class="modal-footer flex-column align-items-stretch">
+        <div class="d-flex justify-content-between fw-bold mb-2 px-1">
+          <span>Total:</span>
+          <span id="cartTotal" style="color: var(--primary)">₹0.00</span>
+        </div>
+        {% if current_user.is_authenticated %}
+        <form
+          method="POST"
+          action="{{ url_for('place_order') }}"
+          id="orderForm"
+          enctype="multipart/form-data"
+        >
+          <input type="hidden" name="items" id="cartItemsField" />
+          <div class="mb-2">
+            <input
+              type="text"
+              name="address"
+              class="form-control"
+              placeholder="Delivery address (required)"
+              required
+            />
+          </div>
+          <p class="small text-muted mb-3"><i class="fas fa-file-medical me-1"></i>Prescription upload is available in the section above.</p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold mb-2">Payment Method</label>
+            <div class="row g-2">
+              <div class="col-6">
+                <input class="btn-check" type="radio" name="payment_method" id="paymentUpi" value="upi" checked>
+                <label class="btn btn-outline-primary w-100 py-2" for="paymentUpi">
+                  <i class="fas fa-qrcode d-block mb-1"></i><span style="font-size:.85rem">UPI Payment</span>
+                </label>
+              </div>
+              <div class="col-6">
+                <input class="btn-check" type="radio" name="payment_method" id="paymentCod" value="cod">
+                <label class="btn btn-outline-success w-100 py-2" for="paymentCod">
+                  <i class="fas fa-money-bill-wave d-block mb-1"></i><span style="font-size:.85rem">Cash on Delivery</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="btn-success-custom w-100"
+            style="border-radius: 8px; padding: 12px"
+            onclick="prepareOrder(event)"
+          >
+            <i class="fas fa-lock me-2"></i>Place Order
+          </button>
+        </form>
+        {% else %}
+        <a
+          href="{{ url_for('login') }}"
+          class="btn-primary-custom text-center d-block"
+          style="border-radius: 8px; padding: 12px"
+        >
+          <i class="fas fa-sign-in-alt me-2"></i>Login to Order
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  let cart = {};
+
+  function addToCart(id, name, price) {
+    if (cart[id]) {
+      cart[id].qty += 1;
+    } else {
+      cart[id] = { name, price, qty: 1 };
+    }
+    updateCartUI();
+    // Show quick toast
+    const toast = document.createElement("div");
+    toast.style.cssText =
+      "position:fixed;bottom:100px;right:28px;background:#198754;color:#fff;padding:10px 18px;border-radius:8px;font-size:0.88rem;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,0.2);";
+    toast.innerHTML = `<i class="fas fa-check me-2"></i>${name} added to cart`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+
+  function updateCartUI() {
+    const count = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+    document.getElementById("cartCount").textContent = count;
+
+    const total = Object.values(cart).reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById("cartTotal").textContent = "₹" + total.toFixed(2);
+
+    const body = document.getElementById("cartBody");
+    if (count === 0) {
+      body.innerHTML =
+        '<p class="text-muted text-center">Your cart is empty</p>';
+      return;
+    }
+    let html = '<div class="list-group list-group-flush">';
+    for (const [id, item] of Object.entries(cart)) {
+      html += `<div class="list-group-item d-flex justify-content-between align-items-center px-0">
+      <div>
+        <div class="fw-semibold" style="font-size:0.9rem;">${item.name}</div>
+        <div style="color:var(--gray);font-size:0.82rem;">₹${item.price.toFixed(2)} × ${item.qty}</div>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <button onclick="changeQty(${id},-1)" class="btn btn-outline-secondary btn-sm" style="width:28px;height:28px;padding:0;border-radius:50%;">-</button>
+        <span class="fw-bold">${item.qty}</span>
+        <button onclick="changeQty(${id},1)" class="btn btn-outline-primary btn-sm" style="width:28px;height:28px;padding:0;border-radius:50%;">+</button>
+        <span class="fw-semibold" style="min-width:60px;text-align:right;color:var(--primary);">₹${(item.price * item.qty).toFixed(2)}</span>
+      </div>
+    </div>`;
+    }
+    html += "</div>";
+    body.innerHTML = html;
+  }
+
+  function changeQty(id, delta) {
+    if (!cart[id]) return;
+    cart[id].qty += delta;
+    if (cart[id].qty <= 0) delete cart[id];
+    updateCartUI();
+  }
+
+  function toggleCart() {
+    new bootstrap.Modal(document.getElementById("cartModal")).show();
+  }
+
+  function prepareOrder(e) {
+    document.getElementById("cartItemsField").value = JSON.stringify(cart);
+    if (Object.keys(cart).length === 0) {
+      e.preventDefault();
+      alert("Your cart is empty!");
+    }
+  }
+</script>
+{% endblock %}

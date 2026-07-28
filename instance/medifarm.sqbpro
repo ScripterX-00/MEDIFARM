@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="medifarm.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="3274"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="ambulance_requests" custom_title="0" dock_id="1" table="4,18:mainambulance_requests"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011300ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">INSERT INTO medicines
+(name, brand, category, description, price, stock, requires_prescription, image_url)
+VALUES
+('Aspirin 75mg', 'Ecosprin', 'Heart Health',
+'Helps prevent blood clots and reduces the risk of heart attack and stroke.',
+30.0, 100, 1, 'Aspirin.avif'),
+
+('Losartan 50mg', 'Losar', 'Blood Pressure',
+'Treats high blood pressure and protects kidney function.',
+85.0, 60, 1, 'Losartan.jpg'),
+
+('Telmisartan 40mg', 'Telma', 'Blood Pressure',
+'Controls hypertension and reduces cardiovascular risk.',
+110.0, 55, 1, 'Telmisartan.jpg'),
+
+('Rosuvastatin 10mg', 'Crestor', 'Cholesterol',
+'Lowers LDL cholesterol and triglyceride levels.',
+140.0, 45, 1, 'Rosuvastatin.webp'),
+
+('Glibenclamide 5mg', 'Daonil', 'Diabetes',
+'Helps lower blood sugar levels in type 2 diabetes.',
+40.0, 70, 1, 'Glibenclamide.webp'),
+
+('Insulin Glargine', 'Lantus', 'Diabetes',
+'Long-acting insulin for blood sugar control.',
+850.0, 30, 1, 'InsulinGlargine.jpg'),
+
+('Albendazole 400mg', 'Zentel', 'Deworming',
+'Treats intestinal worm infections.',
+18.0, 140, 0, 'Albendazole.webp'),
+
+('Fluconazole 150mg', 'Forcan', 'Antifungal',
+'Treats fungal infections of the skin and body.',
+65.0, 75, 1, 'Fluconazole.webp'),
+
+('Clotrimazole Cream', 'Candid', 'Antifungal',
+'Topical cream for fungal skin infections.',
+95.0, 90, 0, 'Clotrimazole.webp'),
+
+('Salbutamol Inhaler', 'Asthalin', 'Respiratory',
+'Provides quick relief from asthma and wheezing.',
+180.0, 50, 1, 'Salbutamol.png'),
+
+('Budesonide Inhaler', 'Budecort', 'Respiratory',
+'Prevents asthma symptoms by reducing airway inflammation.',
+320.0, 35, 1, 'Budesonide.jfif'),
+
+('Ondansetron 4mg', 'Ondem', 'Nausea',
+'Prevents nausea and vomiting.',
+55.0, 80, 1, 'Ondansetron.webp'),
+
+('Domperidone 10mg', 'Domstal', 'Digestive Health',
+'Relieves nausea, vomiting, and gastric discomfort.',
+48.0, 90, 1, 'Domperidone.png'),
+
+('Loperamide 2mg', 'Imodium', 'Digestive Health',
+'Controls diarrhea by slowing bowel movements.',
+32.0, 100, 0, 'Loperamide.webp'),
+
+('Diclofenac 50mg', 'Voveran', 'Pain Relief',
+'Relieves pain and inflammation in muscles and joints.',
+58.0, 75, 1, 'Diclofenac.webp'),
+
+('Naproxen 250mg', 'Naprosyn', 'Pain Relief',
+'Used to treat arthritis, muscle pain, and menstrual cramps.',
+72.0, 65, 1, 'Naproxen.webp'),
+
+('Calcium + Vitamin D3', 'Shelcal', 'Supplements',
+'Supports bone strength and calcium absorption.',
+210.0, 120, 0, 'Shelcal.webp'),
+
+('Iron + Folic Acid Tablets', 'Autrin', 'Supplements',
+'Treats and prevents iron deficiency anemia.',
+95.0, 110, 0, 'Autrin.avif'),
+
+('Multivitamin Tablets', 'Supradyn', 'Vitamins',
+'Daily multivitamin supplement for overall health.',
+180.0, 130, 0, 'Supradyn.jfif'),
+
+('Nasal Spray', 'Otrivin', 'Cold &amp; Flu',
+'Provides quick relief from nasal congestion.',
+120.0, 85, 0, 'Otrivin.avif');
+
+COMMIT;
+
+SELECT name,image_url FROM medicines</sql><current_tab id="0"/></tab_sql></sqlb_project>

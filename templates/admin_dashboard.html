@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - MEDIFARM{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-user-shield me-2"></i>Admin Dashboard</h1>
+    <p class="mb-0">Manage MediFarm users, services, orders, and bookings.</p>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-users text-primary mb-2"></i><div class="fw-bold fs-4">{{ stats.users }}</div><small>Users</small></div></div>
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-pills text-success mb-2"></i><div class="fw-bold fs-4">{{ stats.medicines }}</div><small>Medicines</small></div></div>
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-cart-shopping text-primary mb-2"></i><div class="fw-bold fs-4">{{ stats.orders }}</div><small>Orders</small></div></div>
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-flask text-warning mb-2"></i><div class="fw-bold fs-4">{{ stats.lab_bookings }}</div><small>Labs</small></div></div>
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-ambulance text-danger mb-2"></i><div class="fw-bold fs-4">{{ stats.ambulances }}</div><small>Ambulance</small></div></div>
+      <div class="col-6 col-lg-2"><div class="medi-card text-center p-3"><i class="fas fa-indian-rupee-sign text-success mb-2"></i><div class="fw-bold fs-4">Rs. {{ "%.0f"|format(stats.revenue) }}</div><small>Revenue</small></div></div>
+    </div>
+
+    <div class="medi-card mb-4 p-4">
+      <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-1"><i class="fas fa-briefcase-medical me-2 text-primary"></i>Website Admin Control Centre</h4>
+          <p class="text-muted mb-0">Manage every customer service from one protected administration area.</p>
+        </div>
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-success"><i class="fas fa-list-check me-1"></i>Open Operations</a>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_orders') }}" class="admin-control-card"><i class="fas fa-cart-shopping text-primary"></i><span><strong>Customer Pharmacy Orders</strong><small>{{ stats.pending_orders }} awaiting action</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_orders') }}" class="admin-control-card"><i class="fas fa-money-bill-wave text-success"></i><span><strong>COD & Online Payments</strong><small>{{ stats.cod_orders }} COD payments pending</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_orders') }}" class="admin-control-card"><i class="fas fa-truck-fast text-info"></i><span><strong>Delivery / Order Status</strong><small>Confirm, ship or deliver</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_orders') }}" class="admin-control-card"><i class="fas fa-flask text-warning"></i><span><strong>Lab Bookings</strong><small>{{ stats.pending_bookings }} upcoming bookings</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_orders') }}" class="admin-control-card"><i class="fas fa-ambulance text-danger"></i><span><strong>Ambulance Requests</strong><small>{{ stats.active_ambulances }} active dispatches</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_users') }}" class="admin-control-card"><i class="fas fa-users text-primary"></i><span><strong>Users</strong><small>{{ stats.users }} registered accounts</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_medicines') }}" class="admin-control-card"><i class="fas fa-boxes-stacked text-success"></i><span><strong>Medicine Stock</strong><small>{{ stats.low_stock }} low-stock medicines</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+        <div class="col-md-6 col-lg-3"><a href="{{ url_for('admin_lab_tests') }}" class="admin-control-card"><i class="fas fa-vial-circle-check text-warning"></i><span><strong>Lab Tests</strong><small>Add or remove test catalogue</small></span><i class="fas fa-chevron-right ms-auto"></i></a></div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="medi-card">
+          <h5 class="fw-bold mb-3"><i class="fas fa-pills me-2 text-primary"></i>Recent Pharmacy Orders</h5>
+          {% for order in recent_orders %}
+          <div class="order-row">
+            <div class="d-flex justify-content-between gap-3">
+              <div>
+                <div class="fw-semibold">Order #{{ order.id }} - {{ order.user.name }}</div>
+                <small class="text-muted">{{ order.created_at.strftime('%d %b %Y') }} - {{ order.delivery_address[:45] }}...</small>
+              </div>
+              <div class="text-end">
+                <div class="fw-bold text-primary">Rs. {{ "%.2f"|format(order.total_amount) }}</div>
+                <span class="status-badge status-{{ order.status }}">{{ order.status.replace('_',' ').title() }}</span>
+              </div>
+            </div>
+          </div>
+          {% else %}<p class="text-muted mb-0">No orders yet.</p>{% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="medi-card">
+          <h5 class="fw-bold mb-3"><i class="fas fa-flask me-2 text-warning"></i>Recent Lab Bookings</h5>
+          {% for booking in recent_bookings %}
+          <div class="order-row" style="border-left-color:var(--warning);">
+            <div class="fw-semibold">{{ booking.test.name }} - {{ booking.user.name }}</div>
+            <small class="text-muted">{{ booking.booking_date }} at {{ booking.booking_time }} - {{ booking.status.replace('_',' ').title() }}</small>
+          </div>
+          {% else %}<p class="text-muted mb-0">No lab bookings yet.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Admin Login - MEDIFARM{% endblock %}
+
+{% block content %}
+<section style="min-height:85vh;display:flex;align-items:center;padding:40px 0;background:linear-gradient(135deg,#eef2ff,#f8fafc);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-md-7">
+        <div class="form-card">
+          <div class="text-center mb-4">
+            <div style="width:76px;height:76px;background:linear-gradient(135deg,#1d4ed8,#0f172a);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;color:#fff;margin:0 auto 16px;">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <h2 class="fw-bold mb-1">Admin Login</h2>
+            <p class="text-muted">Website manager control panel</p>
+          </div>
+
+          <form method="POST" action="{{ url_for('admin_login', next=request.args.get('next')) }}">
+            <div class="mb-3">
+              <label class="form-label"><i class="fas fa-envelope me-1 text-primary"></i>Admin Email</label>
+              <input type="email" name="email" class="form-control" placeholder="admin@medifarm.com" required autofocus/>
+            </div>
+            <div class="mb-4">
+              <label class="form-label"><i class="fas fa-lock me-1 text-primary"></i>Password</label>
+              <div class="position-relative">
+                <input type="password" name="password" id="adminPasswordField" class="form-control" placeholder="Enter admin password" required/>
+                <button type="button" onclick="toggleAdminPwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray);cursor:pointer;">
+                  <i class="fas fa-eye" id="adminEyeIcon"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100" style="border-radius:8px;padding:13px;background:linear-gradient(135deg,#1d4ed8,#0f172a);">
+              <i class="fas fa-gauge-high me-2"></i>Open Admin Panel
+            </button>
+          </form>
+
+          <hr class="my-4"/>
+          <p class="text-center mb-0">
+            <a href="{{ url_for('index') }}" class="fw-semibold"><i class="fas fa-arrow-left me-1"></i>Back to website</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAdminPwd() {
+  const f = document.getElementById('adminPasswordField');
+  const i = document.getElementById('adminEyeIcon');
+  if (f.type === 'password') { f.type = 'text'; i.className = 'fas fa-eye-slash'; }
+  else { f.type = 'password'; i.className = 'fas fa-eye'; }
+}
+</script>
+{% endblock %}

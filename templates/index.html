@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}MEDIFARM - Your Integrated Digital Healthcare Partner{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <h1 class="hero-title">Your Health, Our <span>Priority</span></h1>
+        <p class="hero-subtitle">MEDIFARM brings AI-powered healthcare to your fingertips — consult, order medicines, book lab tests, and request emergency ambulance — all in one place.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('chatbot') }}" class="hero-btn hero-btn-primary">
+            <i class="fas fa-robot me-2"></i>Chatbot
+          </a>
+          <a href="{{ url_for('signup') }}" class="hero-btn hero-btn-outline">
+            <i class="fas fa-user-plus me-2"></i>Join Free
+          </a>
+        </div>
+        <div class="d-flex gap-4 mt-4" style="color:rgba(255,255,255,0.8);font-size:0.9rem;">
+          <span><i class="fas fa-check-circle me-1" style="color:#4ade80;"></i>Free Consultation</span>
+          <span><i class="fas fa-check-circle me-1" style="color:#4ade80;"></i>24/7 Available</span>
+          <span><i class="fas fa-check-circle me-1" style="color:#4ade80;"></i>Home Delivery</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-image-wrap">
+          <div class="hero-icon-grid">
+            <div class="hero-icon-card">
+              <i class="fas fa-robot"></i>
+              <span>AI Chatbot</span>
+            </div>
+            <div class="hero-icon-card">
+              <i class="fas fa-pills"></i>
+              <span>E-Pharmacy</span>
+            </div>
+            <div class="hero-icon-card">
+              <i class="fas fa-flask"></i>
+              <span>Lab Tests</span>
+            </div>
+            <div class="hero-icon-card">
+              <i class="fas fa-ambulance"></i>
+              <span>Ambulance</span>
+            </div>
+          </div>
+          <div class="mt-3 d-flex justify-content-center gap-3" style="color:rgba(255,255,255,0.8);font-size:0.85rem;">
+            <span><i class="fas fa-users me-1"></i>50,000+ Patients</span>
+            <span><i class="fas fa-star me-1" style="color:#fbbf24;"></i>4.9/5 Rating</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Happy Patients</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Medicines Available</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">50+</div>
+          <div class="stat-label">Lab Tests</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">Emergency Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-title">Our Healthcare Services</div>
+      <div class="title-underline mx-auto"></div>
+      <p class="section-subtitle">Everything you need for your health journey — all under one roof</p>
+    </div>
+    <div class="row g-4 ">
+      <div class="col-md-6 col-lg-3 d-flex flex-column ">
+        <div class="medi-card text-center">
+          <div class="service-icon icon-blue mx-auto"><i class="fas fa-robot"></i></div>
+          <h3 class="service-title">AI Medical Chatbot</h3>
+          <p class="service-desc">Get instant answers to medical queries powered by Google Gemini AI. Symptom checker, health tips, and guidance available 24/7.</p>
+          <div class="mt-auto">
+          <a href="{{ url_for('chatbot') }}" class="btn btn-primary btn-sm mt-3 px-4">Start Chat</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 d-flex flex-column">
+        <div class="medi-card text-center">
+          <div class="service-icon icon-green mx-auto"><i class="fas fa-pills"></i></div>
+          <h3 class="service-title">E-Pharmacy</h3>
+          <p class="service-desc">Order genuine medicines online with home delivery. Wide range of branded and generic medicines at competitive prices.</p>
+          <div class="mt-auto">
+          <a href="{{ url_for('pharmacy') }}" class="btn btn-success btn-sm mt-3 px-4">Shop Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 d-flex flex-column  ">
+        <div class="medi-card text-center">
+          <div class="service-icon icon-orange mx-auto"><i class="fas fa-flask"></i></div>
+          <h3 class="service-title">Lab Test Booking</h3>
+          <p class="service-desc">Book 50+ diagnostic tests with home sample collection. Fast results, accurate reports delivered digitally.</p>
+          <div class="mt-auto"> 
+          <a href="{{ url_for('lab') }}" class="btn btn-warning btn-sm mt-3 px-4">Book Test</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 d-flex flex-column">
+        <div class="medi-card text-center">
+          <div class="service-icon icon-red mx-auto"><i class="fas fa-ambulance"></i></div>
+          <h3 class="service-title">Emergency Ambulance</h3>
+          <p class="service-desc">Request an ambulance in seconds. GPS-tracked vehicles with trained medical staff, reaching you in minutes.</p>
+          <div class="mt-auto">
+              <a href="{{ url_for('ambulance') }}" class="btn btn-danger btn-sm mt-3 px-4">Get Help Now</a>
+          </div>
+        
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-title">Why Choose MEDIFARM?</div>
+      <div class="title-underline mx-auto"></div>
+    </div>
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <div class="row g-4">
+          <div class="col-6">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-blue mx-auto" style="width:54px;height:54px;font-size:1.4rem;"><i class="fas fa-shield-alt"></i></div>
+              <h6 class="fw-bold mt-2 mb-1">100% Secure</h6>
+              <p style="font-size:0.82rem;color:var(--gray);">Your data is encrypted and protected</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-green mx-auto" style="width:54px;height:54px;font-size:1.4rem;"><i class="fas fa-certificate"></i></div>
+              <h6 class="fw-bold mt-2 mb-1">NABH Certified</h6>
+              <p style="font-size:0.82rem;color:var(--gray);">Accredited healthcare services</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-orange mx-auto" style="width:54px;height:54px;font-size:1.4rem;"><i class="fas fa-truck"></i></div>
+              <h6 class="fw-bold mt-2 mb-1">Fast Delivery</h6>
+              <p style="font-size:0.82rem;color:var(--gray);">Same-day medicine delivery</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-red mx-auto" style="width:54px;height:54px;font-size:1.4rem;"><i class="fas fa-headset"></i></div>
+              <h6 class="fw-bold mt-2 mb-1">24/7 Support</h6>
+              <p style="font-size:0.82rem;color:var(--gray);">Round-the-clock assistance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 ps-lg-5">
+        <h2 class="section-title mb-3">Bringing Quality Healthcare to Every Home</h2>
+        <p class="text-muted mb-3">MEDIFARM is built with the mission to make quality healthcare accessible, affordable, and convenient for everyone. We combine cutting-edge AI technology with reliable medical services.</p>
+        <ul class="list-unstyled" style="color:var(--dark);">
+          <li class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success);"></i>AI-powered symptom analysis & health guidance</li>
+          <li class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success);"></i>1,000+ genuine medicines at best prices</li>
+          <li class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success);"></i>Home sample collection for 50+ lab tests</li>
+          <li class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success);"></i>Emergency ambulance in under 10 minutes</li>
+          <li class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success);"></i>Secure digital health records management</li>
+        </ul>
+        <a href="{{ url_for('signup') }}" class="btn-primary-custom mt-3">Get Started Free <i class="fas fa-arrow-right ms-2"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-title">How It Works</div>
+      <div class="title-underline mx-auto"></div>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="medi-card">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#0d6efd,#20c997);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin:0 auto 16px;">1</div>
+          <h5 class="fw-bold">Create Account</h5>
+          <p class="service-desc">Sign up for free in seconds. Your health profile is secure and private.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="medi-card">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#20c997,#0d6efd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin:0 auto 16px;">2</div>
+          <h5 class="fw-bold">Choose Service</h5>
+          <p class="service-desc">Pick from AI chatbot, pharmacy, lab tests, or ambulance services.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="medi-card">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#fd7e14,#dc3545);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin:0 auto 16px;">3</div>
+          <h5 class="fw-bold">Get Served</h5>
+          <p class="service-desc">Receive medicines, test reports, or medical help right at your doorstep.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="medi-card">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#198754,#20c997);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;margin:0 auto 16px;">4</div>
+          <h5 class="fw-bold">Stay Healthy</h5>
+          <p class="service-desc">Track your health history and get personalized recommendations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if not current_user.is_authenticated or current_user.is_admin %}
+<!-- ADMIN PORTAL -->
+<section class="admin-portal-section">
+  <div class="container">
+    <div class="admin-portal-card">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-start gap-3">
+            <div class="admin-portal-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
+              <span class="admin-portal-label">FOR WEBSITE ADMINISTRATOR</span>
+              <h2 class="fw-bold mb-2">Admin Management Portal</h2>
+              <p class="mb-0 text-muted">Securely manage customer pharmacy orders, COD and online payments, delivery updates, lab bookings, ambulance requests, users, medicine stock, and lab tests.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{{ url_for('admin_login') }}" class="btn admin-portal-btn">
+            <i class="fas fa-lock me-2"></i>Admin Login
+          </a>
+          <div class="admin-portal-login-note mt-2"><i class="fas fa-envelope me-1"></i>Sign in with your admin email and password</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA BANNER -->
+<section style="background:linear-gradient(135deg,#dc3545,#b02a37);color:#fff;padding:60px 0;">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-3" style="font-size:2rem;"><i class="fas fa-ambulance me-3"></i>Medical Emergency?</h2>
+    <p class="mb-4" style="opacity:0.9;font-size:1.1rem;">Don't wait! Request an ambulance immediately. Our trained responders will reach you within minutes.</p>
+    <a href="{{ url_for('ambulance') }}" class="btn btn-light btn-lg fw-bold px-5 me-3">
+      <i class="fas fa-ambulance me-2"></i>Request Ambulance
+    </a>
+    <a href="tel:112" class="btn btn-outline-light btn-lg fw-bold px-5">
+      <i class="fas fa-phone me-2"></i>Call 112
+    </a>
+  </div>
+</section>
+{% endblock %}

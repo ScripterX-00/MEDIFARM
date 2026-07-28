@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Lab Test Booking - MEDIFARM{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-flask me-2"></i>Laboratory Test Booking</h1>
+    <p class="mb-0">Book 50+ diagnostic tests — home sample collection available</p>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+
+    <!-- BENEFITS STRIP -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3 bg-white rounded-3 shadow-sm">
+          <i class="fas fa-home text-primary mb-2" style="font-size:1.5rem;"></i>
+          <div style="font-size:0.85rem;font-weight:600;">Home Collection</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3 bg-white rounded-3 shadow-sm">
+          <i class="fas fa-clock text-success mb-2" style="font-size:1.5rem;"></i>
+          <div style="font-size:0.85rem;font-weight:600;">Fast Reports</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3 bg-white rounded-3 shadow-sm">
+          <i class="fas fa-certificate text-warning mb-2" style="font-size:1.5rem;"></i>
+          <div style="font-size:0.85rem;font-weight:600;">NABL Certified Labs</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center p-3 bg-white rounded-3 shadow-sm">
+          <i class="fas fa-percent text-danger mb-2" style="font-size:1.5rem;"></i>
+          <div style="font-size:0.85rem;font-weight:600;">Up to 50% Off</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+      <form method="GET" action="{{ url_for('lab') }}" class="row g-3 align-items-center">
+        <div class="col-md-8">
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('lab') }}" class="lab-badge {% if not selected_category %}badge-blue{% else %}badge-blue opacity-50{% endif %}" style="cursor:pointer;text-decoration:none;">All Tests</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('lab', category=cat) }}" class="lab-badge {% if selected_category==cat %}badge-blue{% else %}' ' %}{% endif %}" style="cursor:pointer;text-decoration:none;background:{% if selected_category==cat %}var(--primary);color:#fff;{% else %}#e8f0ff;color:var(--primary);{% endif %}">{{ cat }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- LAB TESTS GRID -->
+    <div class="row g-4">
+      {% for test in tests %}
+      <div class="col-md-6 col-lg-4">
+        <div class="lab-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="lab-name">{{ test.name }}</h6>
+            <span class="lab-badge badge-blue">{{ test.category }}</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--gray);margin-bottom:12px;">{{ test.description }}</p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% if test.home_collection %}
+            <span class="lab-badge badge-green"><i class="fas fa-home me-1"></i>Home Collection</span>
+            {% endif %}
+            {% if test.fasting_required %}
+            <span class="lab-badge badge-orange"><i class="fas fa-exclamation me-1"></i>Fasting Required</span>
+            {% endif %}
+            <span class="lab-badge" style="background:#f1f5f9;color:var(--gray);">
+              <i class="fas fa-clock me-1"></i>{{ test.duration }}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="lab-price">₹{{ "%.0f"|format(test.price) }}</span>
+            {% if current_user.is_authenticated %}
+            <button class="btn btn-primary btn-sm" onclick="openBooking({{ test.id }}, '{{ test.name }}', {{ test.price }})">
+              <i class="fas fa-calendar-plus me-1"></i>Book Now
+            </button>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm">Login to Book</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING MODAL -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:var(--radius);">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:var(--radius) var(--radius) 0 0;">
+        <h5 class="modal-title"><i class="fas fa-flask me-2"></i>Book Lab Test</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3 rounded-3" style="background:#f0f4ff;">
+          <strong id="modalTestName">Test Name</strong>
+          <div style="color:var(--primary);font-weight:700;font-size:1.1rem;" id="modalTestPrice"></div>
+        </div>
+        <form method="POST" action="{{ url_for('book_lab') }}" id="bookingForm">
+          <input type="hidden" name="test_id" id="testIdField"/>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Booking Date</label>
+            <input type="date" name="booking_date" class="form-control" id="bookingDate" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Preferred Time</label>
+            <select name="booking_time" class="form-select" required>
+              <option value="">Select time slot</option>
+              <option value="7:00 AM - 8:00 AM">7:00 AM - 8:00 AM</option>
+              <option value="8:00 AM - 9:00 AM">8:00 AM - 9:00 AM</option>
+              <option value="9:00 AM - 10:00 AM">9:00 AM - 10:00 AM</option>
+              <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+              <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+              <option value="2:00 PM - 3:00 PM">2:00 PM - 3:00 PM</option>
+              <option value="3:00 PM - 4:00 PM">3:00 PM - 4:00 PM</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Collection Type</label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="collection_type" value="home" id="homeCol" checked onchange="toggleAddress()"/>
+                <label class="form-check-label" for="homeCol"><i class="fas fa-home me-1"></i>Home Collection</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="collection_type" value="lab" id="labCol" onchange="toggleAddress()"/>
+                <label class="form-check-label" for="labCol"><i class="fas fa-flask me-1"></i>Visit Lab</label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3" id="addressField">
+            <label class="form-label fw-semibold">Collection Address</label>
+            <textarea name="address" class="form-control" rows="2" placeholder="Enter your full address for home collection"></textarea>
+          </div>
+          <button type="submit" class="btn-primary-custom w-100" style="border-radius:8px;padding:12px;">
+            <i class="fas fa-lock me-2"></i>Book & Pay
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Set minimum booking date to tomorrow
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+document.getElementById('bookingDate').min = tomorrow.toISOString().split('T')[0];
+
+function openBooking(id, name, price) {
+  document.getElementById('testIdField').value = id;
+  document.getElementById('modalTestName').textContent = name;
+  document.getElementById('modalTestPrice').textContent = '₹' + price.toFixed(2);
+  new bootstrap.Modal(document.getElementById('bookingModal')).show();
+}
+
+function toggleAddress() {
+  const isHome = document.getElementById('homeCol').checked;
+  document.getElementById('addressField').style.display = isHome ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}AI Medical Chatbot - MEDIFARM{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-robot me-2"></i>AI Medical Chatbot</h1>
+    <p class="mb-0">Get instant medical guidance 24/7</p>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- CHAT WINDOW -->
+      <div class="col-lg-8">
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+            <div>
+              <div class="chat-title">MediBot — AI Health Assistant</div>
+              <div class="chat-status">Online </div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg-row bot">
+              <div class="msg-icon bot-icon"><i class="fas fa-robot"></i></div>
+              <div>
+                <div class="msg-bubble">
+                  👋 Hello! I'm <strong>MediBot</strong>, your AI health assistant powered by Google Gemini.<br><br>
+                  I can help you with:<br>
+                  • Symptom analysis & guidance<br>
+                  • General health information<br>
+                  • Medicine information<br>
+                  • Healthy lifestyle tips<br><br>
+                  <strong>⚠️ Disclaimer:</strong> I provide general health information only. Always consult a qualified doctor for diagnosis and treatment.
+                </div>
+                <div class="msg-time">Just now</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK CHIPS -->
+          <div class="quick-chips">
+            <button class="quick-chip" onclick="sendQuick('I have fever and headache. What should I do?')">🤒 Fever & Headache</button>
+            <button class="quick-chip" onclick="sendQuick('What are the symptoms of diabetes?')">🩺 Diabetes Symptoms</button>
+            <button class="quick-chip" onclick="sendQuick('How can I improve my immunity?')">💪 Boost Immunity</button>
+            <button class="quick-chip" onclick="sendQuick('I have chest pain. Is it serious?')">❤️ Chest Pain</button>
+            <button class="quick-chip" onclick="sendQuick('What foods are good for heart health?')">🥗 Heart Health Diet</button>
+          </div>
+
+          <!-- INPUT -->
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask your health question..." onkeydown="if(event.key==='Enter') sendMessage()"/>
+            <button class="chat-send-btn" onclick="sendMessage()" id="sendBtn">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="col-lg-4">
+        <div class="medi-card mb-4">
+          <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>About MediBot</h6>
+          <p style="font-size:0.88rem;color:var(--gray);">MediBot uses advanced AI to answer your health questions. It is not a substitute for professional medical advice.</p>
+          <ul style="font-size:0.85rem;color:var(--gray);padding-left:18px;">
+            <li class="mb-1">Powered by Google Gemini AI</li>
+            <li class="mb-1">Available 24 hours a day</li>
+            <li class="mb-1">Secure & confidential</li>
+            <li class="mb-1">Chat history saved to your account</li>
+          </ul>
+        </div>
+
+        <div class="medi-card mb-4" style="border-left:4px solid var(--danger);">
+          <h6 class="fw-bold mb-2"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Emergency?</h6>
+          <p style="font-size:0.85rem;color:var(--gray);margin-bottom:12px;">For life-threatening emergencies, don't rely on the chatbot.</p>
+          <a href="{{ url_for('ambulance') }}" class="btn-danger-custom w-100 text-center d-block" style="border-radius:8px;padding:10px;font-size:0.9rem;">
+            <i class="fas fa-ambulance me-2"></i>Request Ambulance
+          </a>
+          <a href="tel:112" class="btn btn-outline-danger w-100 mt-2" style="border-radius:8px;">
+            <i class="fas fa-phone me-2"></i>Call 112
+          </a>
+        </div>
+
+        <div class="medi-card">
+          <h6 class="fw-bold mb-3"><i class="fas fa-lightbulb me-2 text-warning"></i>Suggested Topics</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="quick-chip" onclick="sendQuick('What is high blood pressure?')">Blood Pressure</button>
+            <button class="quick-chip" onclick="sendQuick('How to manage stress and anxiety?')">Stress Management</button>
+            <button class="quick-chip" onclick="sendQuick('What are signs of vitamin D deficiency?')">Vitamin D</button>
+            <button class="quick-chip" onclick="sendQuick('How much water should I drink daily?')">Hydration Tips</button>
+            <button class="quick-chip" onclick="sendQuick('What are symptoms of COVID-19?')">COVID Symptoms</button>
+            <button class="quick-chip" onclick="sendQuick('How to maintain healthy weight?')">Weight Management</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getTime() {
+  return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function appendMsg(text, role) {
+  const messages = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg-row ${role}`;
+  const icon = role === 'bot'
+    ? '<div class="msg-icon bot-icon"><i class="fas fa-robot"></i></div>'
+    : '<div class="msg-icon user-icon"><i class="fas fa-user"></i></div>';
+  // Format bot responses: convert newlines to <br>
+  const formatted = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  div.innerHTML = `
+    ${role === 'bot' ? icon : ''}
+    <div>
+      <div class="msg-bubble">${formatted}</div>
+      <div class="msg-time">${getTime()}</div>
+    </div>
+    ${role === 'user' ? icon : ''}
+  `;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showTyping() {
+  const messages = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg-row bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <div class="msg-icon bot-icon"><i class="fas fa-robot"></i></div>
+    <div class="msg-bubble">
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>`;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  appendMsg(msg, 'user');
+  input.value = '';
+  btn.disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    hideTyping();
+    appendMsg(data.reply || 'Sorry, I could not process your request.', 'bot');
+  } catch (e) {
+    hideTyping();
+    appendMsg('Sorry, something went wrong. Please check your internet connection and try again.', 'bot');
+  }
+  btn.disabled = false;
+  input.focus();
+}
+
+function sendQuick(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendMessage();
+}
+</script>
+{% endblock %}

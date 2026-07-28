@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Razorpay Checkout - MEDIFARM{% endblock %}
+
+{% block content %}
+<section style="min-height:80vh;display:flex;align-items:center;padding:60px 0;background:linear-gradient(135deg,#eef7ff,#f8fbff);">
+  <div class="container"><div class="row justify-content-center"><div class="col-lg-7 col-md-9">
+    <div class="form-card text-center">
+      <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d6efd,#24b279);border-radius:18px;color:#fff;font-size:1.8rem;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;"><i class="fas fa-qrcode"></i></div>
+      <h3 class="fw-bold mb-2">Secure Razorpay Payment</h3>
+      <p class="text-muted mb-4">Pay instantly with UPI, cards, net banking, or wallets.</p>
+      <div class="p-3 rounded-3 text-start mb-4" style="background:#f8fafc;border:1px solid #e2e8f0;">
+        <div class="fw-semibold">{{ payment.name }}</div>
+        <div class="text-muted" style="font-size:.9rem">{{ payment.description }}</div>
+        <div class="fw-bold text-primary mt-2" style="font-size:1.5rem">Rs. {{ "%.2f"|format(payment.amount) }}</div>
+      </div>
+      {% if payment.demo %}
+      <div class="alert alert-info text-start"><i class="fas fa-info-circle me-2"></i>Razorpay test keys are not configured, so this is a local payment demo.</div>
+      <form method="POST" action="{{ url_for('payment_demo_confirm') }}">
+        <input type="hidden" name="payment_id" value="{{ payment_id }}">
+        <button class="btn-success-custom w-100" style="border-radius:8px;padding:13px"><i class="fas fa-check me-2"></i>Complete Demo Payment</button>
+      </form>
+      {% else %}
+      <button id="razorpayButton" class="btn-success-custom w-100" style="border-radius:8px;padding:13px"><i class="fas fa-lock me-2"></i>Pay Rs. {{ "%.2f"|format(payment.amount) }}</button>
+      <div id="paymentError" class="text-danger small mt-3"></div>
+      {% endif %}
+      <a href="{{ url_for('payment_cancel') }}" class="btn btn-outline-secondary w-100 mt-2" style="border-radius:8px;padding:12px"><i class="fas fa-times me-2"></i>Cancel Payment</a>
+    </div>
+  </div></div></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if not payment.demo %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = {
+  key: {{ payment.key_id|tojson }}, amount: {{ payment.amount_paise|tojson }}, currency: 'INR',
+  name: 'MEDIFARM', description: {{ payment.description|tojson }}, order_id: {{ payment.razorpay_order_id|tojson }},
+  prefill: {{ payment.prefill|tojson }}, theme: {color: '#0d6efd'},
+  handler: async function (response) {
+    const data = new URLSearchParams(response);
+    try {
+      const result = await fetch({{ url_for('payment_razorpay_verify')|tojson }}, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: data});
+      const payload = await result.json();
+      if (payload.ok) window.location.href = payload.redirect_url;
+      else document.getElementById('paymentError').textContent = payload.message;
+    } catch (_) { document.getElementById('paymentError').textContent = 'Could not verify payment. Please contact support.'; }
+  },
+  modal: {ondismiss: function () { window.location.href = {{ url_for('payment_cancel')|tojson }}; }}
+};
+const razorpay = new Razorpay(options);
+document.getElementById('razorpayButton').onclick = function (event) { event.preventDefault(); razorpay.open(); };
+window.addEventListener('load', () => razorpay.open());
+</script>
+{% endif %}
+{% endblock %}

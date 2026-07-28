@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Login - MEDIFARM{% endblock %}
+
+{% block content %}
+<section style="min-height:85vh;display:flex;align-items:center;padding:40px 0;background:linear-gradient(135deg,#f0f4ff,#e8f0fe);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-5 col-md-7">
+        <div class="form-card">
+          <div class="text-center mb-4">
+            <div style="width:70px;height:70px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;margin:0 auto 16px;">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <h2 class="fw-bold mb-1">Welcome Back</h2>
+            <p class="text-muted">Login to your MEDIFARM account</p>
+          </div>
+
+          <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+              <label class="form-label"><i class="fas fa-envelope me-1 text-primary"></i>Email Address</label>
+              <input type="email" name="email" class="form-control" placeholder="you@example.com" required autofocus/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label"><i class="fas fa-lock me-1 text-primary"></i>Password</label>
+              <div class="position-relative">
+                <input type="password" name="password" id="passwordField" class="form-control" placeholder="Enter your password" required/>
+                <button type="button" onclick="togglePwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray);cursor:pointer;">
+                  <i class="fas fa-eye" id="eyeIcon"></i>
+                </button>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="remember" id="rememberMe"/>
+                <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
+              </div>
+              <a href="{{ url_for('forgot_password') }}" class="fw-semibold" style="font-size:0.9rem;">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100" style="border-radius:8px;padding:13px;">
+              <i class="fas fa-sign-in-alt me-2"></i>Login to MEDIFARM
+            </button>
+          </form>
+
+          <hr class="my-4"/>
+          <p class="text-center text-muted mb-0">
+            Don't have an account?
+            <a href="{{ url_for('signup') }}" class="fw-semibold">Sign up free</a>
+          </p>
+          <p class="text-center mt-2 mb-0" style="font-size:0.85rem;">
+            <a href="{{ url_for('ambulance') }}" class="text-danger fw-semibold">
+              <i class="fas fa-ambulance me-1"></i>Emergency? Request Ambulance
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePwd() {
+  const f = document.getElementById('passwordField');
+  const i = document.getElementById('eyeIcon');
+  if (f.type === 'password') { f.type = 'text'; i.className = 'fas fa-eye-slash'; }
+  else { f.type = 'password'; i.className = 'fas fa-eye'; }
+}
+</script>
+{% endblock %}

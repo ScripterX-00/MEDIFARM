@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Payment Cancelled - MEDIFARM{% endblock %}
+
+{% block content %}
+<section style="min-height:80vh;display:flex;align-items:center;padding:60px 0;background:linear-gradient(135deg,#fff7f7,#fee2e2);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <div class="form-card text-center">
+
+          <!-- CANCEL ICON -->
+          <div class="mb-4">
+            <div style="width:100px;height:100px;background:linear-gradient(135deg,#dc2626,#ef4444);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#fff;margin:0 auto;box-shadow:0 0 0 15px rgba(239,68,68,0.15),0 0 0 30px rgba(239,68,68,0.07);">
+              <i class="fas fa-times"></i>
+            </div>
+          </div>
+
+          <h2 class="fw-bold mb-2" style="color:#dc2626;">Payment Cancelled</h2>
+          <p class="text-muted mb-4">Your payment was not completed. No amount has been charged.</p>
+
+          <!-- INFO BOX -->
+          <div class="p-4 rounded-3 mb-4" style="background:#fff7f7;border:1px solid #fecaca;">
+            <p style="color:#991b1b;font-size:0.9rem;margin:0;">
+              <i class="fas fa-info-circle me-2"></i>
+              {% if order_type == 'pharmacy' %}
+                Your medicine order was <strong>not confirmed</strong>. You can go back to the pharmacy and try again.
+              {% elif order_type == 'lab' %}
+                Your lab test booking was <strong>not confirmed</strong>. Please try booking again.
+              {% elif order_type == 'ambulance' %}
+                Your ambulance payment was <strong>not completed</strong>. The ambulance has still been dispatched — please call <strong>108</strong> if you need urgent assistance.
+              {% else %}
+                Your payment was not completed. Please try again.
+              {% endif %}
+            </p>
+          </div>
+
+          <!-- TRY AGAIN BUTTONS -->
+          <div class="d-grid gap-2">
+            {% if order_type == 'pharmacy' %}
+            <a href="{{ url_for('pharmacy') }}" class="btn-primary-custom text-center" style="border-radius:8px;padding:13px;display:block;">
+              <i class="fas fa-pills me-2"></i>Go Back to Pharmacy
+            </a>
+            {% elif order_type == 'lab' %}
+            <a href="{{ url_for('lab') }}" class="btn-primary-custom text-center" style="border-radius:8px;padding:13px;display:block;">
+              <i class="fas fa-flask me-2"></i>Go Back to Lab Tests
+            </a>
+            {% elif order_type == 'ambulance' %}
+            <a href="{{ url_for('ambulance') }}" class="btn-danger-custom text-center" style="border-radius:8px;padding:13px;display:block;">
+              <i class="fas fa-ambulance me-2"></i>Back to Ambulance
+            </a>
+            {% else %}
+            <a href="{{ url_for('index') }}" class="btn-primary-custom text-center" style="border-radius:8px;padding:13px;display:block;">
+              <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+            {% endif %}
+
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary" style="border-radius:8px;padding:12px;">
+              <i class="fas fa-tachometer-alt me-2"></i>My Dashboard
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- HELP -->
+          <div class="mt-4 p-3 rounded-3" style="background:#eff6ff;border:1px solid #bfdbfe;">
+            <p style="font-size:0.85rem;color:#1e40af;margin:0;">
+              <i class="fas fa-headset me-2"></i>
+              Need help? Contact us at <strong>support@medifarm.health</strong> or call <strong>108</strong> for emergencies.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MEDIFARM{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-tachometer-alt me-2"></i>My Dashboard</h1>
+    <p class="mb-0">Welcome back, {{ current_user.name }}! Here's your health activity.</p>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- SIDEBAR -->
+      <div class="col-lg-3">
+        <div class="dash-sidebar">
+          <div class="text-center mb-3">
+            <div class="dash-user-avatar">
+              {{ current_user.name[0].upper() }}
+            </div>
+            <h6 class="fw-bold mb-0">{{ current_user.name }}</h6>
+            <small class="text-muted">{{ current_user.email }}</small>
+            {% if current_user.phone %}<br><small class="text-muted"><i class="fas fa-phone me-1"></i>{{ current_user.phone }}</small>{% endif %}
+          </div>
+          <hr/>
+          <nav class="dash-nav">
+            <a href="#overview" class="nav-link active"><i class="fas fa-home"></i>Overview</a>
+            <a href="#orders" class="nav-link"><i class="fas fa-pills"></i>My Orders</a>
+            <a href="#bookings" class="nav-link"><i class="fas fa-flask"></i>Lab Bookings</a>
+            <a href="#ambulance" class="nav-link"><i class="fas fa-ambulance"></i>Ambulance History</a>
+            <a href="#chats" class="nav-link"><i class="fas fa-robot"></i>Chat History</a>
+          </nav>
+          <hr/>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('pharmacy') }}" class="btn btn-primary btn-sm"><i class="fas fa-pills me-2"></i>Order Medicine</a>
+            <a href="{{ url_for('lab') }}" class="btn btn-success btn-sm"><i class="fas fa-flask me-2"></i>Book Lab Test</a>
+            <a href="{{ url_for('chatbot') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-robot me-2"></i>Ask MediBot</a>
+            <a href="{{ url_for('ambulance') }}" class="btn btn-danger btn-sm"><i class="fas fa-ambulance me-2"></i>Emergency</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="col-lg-9">
+
+        <!-- OVERVIEW CARDS -->
+        <div id="overview" class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-blue mx-auto mb-2" style="width:50px;height:50px;font-size:1.3rem;">
+                <i class="fas fa-pills"></i>
+              </div>
+              <div class="fw-bold" style="font-size:1.3rem;">{{ orders|length }}</div>
+              <div style="font-size:0.82rem;color:var(--gray);">Orders</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-orange mx-auto mb-2" style="width:50px;height:50px;font-size:1.3rem;">
+                <i class="fas fa-flask"></i>
+              </div>
+              <div class="fw-bold" style="font-size:1.3rem;">{{ bookings|length }}</div>
+              <div style="font-size:0.82rem;color:var(--gray);">Lab Tests</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-red mx-auto mb-2" style="width:50px;height:50px;font-size:1.3rem;">
+                <i class="fas fa-ambulance"></i>
+              </div>
+              <div class="fw-bold" style="font-size:1.3rem;">{{ ambulances|length }}</div>
+              <div style="font-size:0.82rem;color:var(--gray);">Ambulance</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="medi-card text-center p-3">
+              <div class="service-icon icon-blue mx-auto mb-2" style="width:50px;height:50px;font-size:1.3rem;">
+                <i class="fas fa-comments"></i>
+              </div>
+              <div class="fw-bold" style="font-size:1.3rem;">{{ chats|length }}</div>
+              <div style="font-size:0.82rem;color:var(--gray);">AI Chats</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHARMACY ORDERS -->
+        <div id="orders" class="medi-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-pills me-2 text-primary"></i>Recent Pharmacy Orders</h5>
+            <a href="{{ url_for('pharmacy') }}" class="btn btn-primary btn-sm">Order More</a>
+          </div>
+          {% if orders %}
+            {% for order in orders %}
+            <div class="order-row">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <div class="fw-semibold">Order #{{ order.id }}</div>
+                  <div style="font-size:0.82rem;color:var(--gray);">
+                    <i class="fas fa-calendar me-1"></i>{{ order.created_at.strftime('%d %b %Y') }}
+                    {% if order.estimated_delivery %}· Est. Delivery: {{ order.estimated_delivery }}{% endif %}
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--gray);"><i class="fas fa-map-marker-alt me-1"></i>{{ order.delivery_address[:50] }}...</div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold text-primary">₹{{ "%.2f"|format(order.total_amount) }}</div>
+                  <span class="status-badge status-{{ order.status }}">{{ order.status.replace('_',' ').title() }}</span>
+                  <span class="status-badge pay-{{ order.payment_status }} ms-1">
+                    <i class="fas fa-{% if order.payment_status=='paid' %}check-circle{% elif order.payment_status=='failed' %}times-circle{% elif order.payment_status=='cod_pending' %}truck{% else %}clock{% endif %} me-1"></i>{{ order.payment_status.replace('_',' ').title() }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="fas fa-pills mb-2" style="font-size:2rem;opacity:0.3;"></i>
+              <p>No orders yet. <a href="{{ url_for('pharmacy') }}">Browse medicines</a></p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- LAB BOOKINGS -->
+        <div id="bookings" class="medi-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-flask me-2 text-warning"></i>Lab Test Bookings</h5>
+            <a href="{{ url_for('lab') }}" class="btn btn-warning btn-sm">Book Test</a>
+          </div>
+          {% if bookings %}
+            {% for booking in bookings %}
+            <div class="order-row" style="border-left-color:var(--warning);">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <div class="fw-semibold">{{ booking.test.name }}</div>
+                  <div style="font-size:0.82rem;color:var(--gray);">
+                    <i class="fas fa-calendar me-1"></i>{{ booking.booking_date }} at {{ booking.booking_time }}
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--gray);">
+                    <i class="fas fa-{% if booking.collection_type=='home' %}home{% else %}flask{% endif %} me-1"></i>
+                    {{ booking.collection_type.title() }} Collection
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold text-primary">₹{{ "%.0f"|format(booking.amount) }}</div>
+                  <span class="status-badge status-{{ booking.status }}">{{ booking.status.replace('_',' ').title() }}</span>
+                  <span class="status-badge pay-{{ booking.payment_status }} ms-1">
+                    <i class="fas fa-{% if booking.payment_status=='paid' %}check-circle{% elif booking.payment_status=='failed' %}times-circle{% else %}clock{% endif %} me-1"></i>{{ booking.payment_status.title() }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="fas fa-flask mb-2" style="font-size:2rem;opacity:0.3;"></i>
+              <p>No lab bookings yet. <a href="{{ url_for('lab') }}">Book a test</a></p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- AMBULANCE HISTORY -->
+        <div id="ambulance" class="medi-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-ambulance me-2 text-danger"></i>Ambulance Requests</h5>
+            <a href="{{ url_for('ambulance') }}" class="btn btn-danger btn-sm">Request Now</a>
+          </div>
+          {% if ambulances %}
+            {% for amb in ambulances %}
+            <div class="order-row" style="border-left-color:var(--danger);">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <div class="fw-semibold">{{ amb.emergency_type }}</div>
+                  <div style="font-size:0.82rem;color:var(--gray);">Patient: {{ amb.patient_name }}</div>
+                  <div style="font-size:0.82rem;color:var(--gray);">
+                    Vehicle: {{ amb.ambulance_number }} · Driver: {{ amb.driver_name }}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div style="font-size:0.78rem;color:var(--gray);">{{ amb.created_at.strftime('%d %b %Y %H:%M') }}</div>
+                  <div class="fw-bold text-danger" style="font-size:0.9rem;">₹{{ "%.0f"|format(amb.service_charge) }}</div>
+                  <span class="status-badge status-dispatched">{{ amb.status.title() }}</span>
+                  <span class="status-badge pay-{{ amb.payment_status }} ms-1">
+                    <i class="fas fa-{% if amb.payment_status=='paid' %}check-circle{% elif amb.payment_status=='failed' %}times-circle{% else %}clock{% endif %} me-1"></i>{{ amb.payment_status.title() }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="fas fa-ambulance mb-2" style="font-size:2rem;opacity:0.3;"></i>
+              <p>No ambulance requests. Stay safe!</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- CHAT HISTORY -->
+        <div id="chats" class="medi-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-robot me-2 text-primary"></i>Recent AI Chats</h5>
+            <a href="{{ url_for('chatbot') }}" class="btn btn-outline-primary btn-sm">New Chat</a>
+          </div>
+          {% if chats %}
+            {% for chat in chats %}
+            <div class="order-row" style="border-left-color:var(--secondary);">
+              <div class="fw-semibold mb-1" style="font-size:0.9rem;color:var(--primary);">
+                <i class="fas fa-user me-1"></i>{{ chat.message[:80] }}{% if chat.message|length > 80 %}...{% endif %}
+              </div>
+              <div style="font-size:0.83rem;color:var(--gray);">
+                <i class="fas fa-robot me-1"></i>{{ chat.response[:120] }}{% if chat.response|length > 120 %}...{% endif %}
+              </div>
+              <div style="font-size:0.75rem;color:var(--gray);margin-top:4px;">{{ chat.created_at.strftime('%d %b %Y %H:%M') }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              <i class="fas fa-comments mb-2" style="font-size:2rem;opacity:0.3;"></i>
+              <p>No chats yet. <a href="{{ url_for('chatbot') }}">Talk to MediBot</a></p>
+            </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
