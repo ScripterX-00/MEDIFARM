@@ -2,7 +2,7 @@
 
 AN INTEGRATED DIGITAL HEALTHCARE PLATFORM
 
- ![alt text](MEDIFARM/image_for_github)
+ ![alt text](MEDIFARM/image_for_github/E-Pharmacy_Page_page-0001.jpg)
 
 
  ## Overview
@@ -108,4 +108,6 @@ python app.py
 ## 👨‍💻 Developed By
 
 **Group 10**
+**Department of Computer Science & Engineering**  
+**Future Institute of Technology**  
 
