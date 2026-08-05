@@ -4,20 +4,20 @@ __pycache__/
 *$py.class
 
 
-# venv/
-# ENV/
-# env/
+venv/
+ENV/
+env/
 
-# .env
-# .env.*
+.env
+.env.*
 
 
-# *.db
-# *.sqlite
-# instance/*.db
-# instance/*.sqlite
+*.db
+*.sqlite
+instance/*.db
+instance/*.sqlite
 
-#instance/prescriptions/
+instance/prescriptions/
 
 .vscode/
 .idea/
