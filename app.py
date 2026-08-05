@@ -257,6 +257,9 @@ def signup():
         if not name or not email or not password:
             flash('All fields are required.', 'danger')
             return render_template('signup.html')
+        if phone and not phone.isdigit():
+            flash('Phone number must contain only digits.', 'danger')
+            return render_template('signup.html')
         if password != confirm:
             flash('Passwords do not match.', 'danger')
             return render_template('signup.html')
