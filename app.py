@@ -17,7 +17,20 @@ from functools import wraps
 
 app = Flask(__name__)
 app.config.from_object(Config)
-app.config['PRESCRIPTION_UPLOAD_FOLDER'] = os.path.join(app.root_path, 'instance', 'prescriptions')
+
+
+def _get_prescription_extension(filename):
+    return os.path.splitext(secure_filename(filename))[1].lower()
+
+
+def _is_allowed_prescription_extension(extension):
+    return extension in app.config.get('ALLOWED_PRESCRIPTION_EXTENSIONS', {'.pdf', '.jpg', '.jpeg', '.png', '.webp'})
+
+
+def _ensure_prescription_folder():
+    folder = app.config['PRESCRIPTION_UPLOAD_FOLDER']
+    os.makedirs(folder, exist_ok=True)
+    return folder
 
 db.init_app(app)
 
@@ -731,13 +744,13 @@ def place_order():
     prescription = request.files.get('prescription')
     prescription_filename = None
     if prescription and prescription.filename:
-        extension = os.path.splitext(secure_filename(prescription.filename))[1].lower()
-        if extension not in {'.pdf', '.jpg', '.jpeg', '.png', '.webp'}:
+        extension = _get_prescription_extension(prescription.filename)
+        if not _is_allowed_prescription_extension(extension):
             flash('Upload a prescription as PDF, JPG, PNG, or WEBP.', 'danger')
             return redirect(url_for('pharmacy'))
-        os.makedirs(app.config['PRESCRIPTION_UPLOAD_FOLDER'], exist_ok=True)
+        prescription_folder = _ensure_prescription_folder()
         prescription_filename = f"{uuid4().hex}{extension}"
-        prescription.save(os.path.join(app.config['PRESCRIPTION_UPLOAD_FOLDER'], prescription_filename))
+        prescription.save(os.path.join(prescription_folder, prescription_filename))
     elif prescription_required:
         flash('A prescription is required for one or more medicines in your cart.', 'warning')
         return redirect(url_for('pharmacy'))
